@@ -13,6 +13,8 @@
   --on-sage: #fdfbf7;
   --error: #9c3f35;
   --raise: inset 0 1px 0 #fff, 0 1px 2px rgb(110 90 65 / .12), 0 6px 16px rgb(110 90 65 / .1);
+  /* iPhoneは画面の上の端に「もや」を重ねるので、その分（約3mm）下げる */
+  --top: calc(30px + env(safe-area-inset-top));
   --nav: calc(68px + max(8px, env(safe-area-inset-bottom) - 12px));
   /* 丸文字。どれもiPhoneとMacに最初から入っているので、電波がなくても表示できる */
   --number: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
@@ -29,7 +31,7 @@ body {
 main {
   max-width: 480px;
   margin: 0 auto;
-  padding: calc(12px + env(safe-area-inset-top)) 16px calc(var(--nav) + 20px);
+  padding: var(--top) 16px calc(var(--nav) + 20px);
 }
 /* 文字が16px未満だと、iPhoneが入力時に画面を勝手に拡大する */
 button, input, select { font: inherit; font-size: 16px; color: inherit; }
@@ -65,7 +67,7 @@ button:disabled { cursor: default; }
   gap: 8px;
   max-width: 480px;
   margin: 0 auto;
-  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  padding: var(--top) 16px 10px;
   background: var(--mist);
 }
 #reminder p { flex: 1; margin: 0; font-size: 14px; }
@@ -86,12 +88,15 @@ input[type="date"], #memo, #name-input, #quick-text, #sub-form input[type="text"
 input::placeholder { color: #73776f; opacity: 1; }
 #memo, #name-input { width: 100%; }
 
-/* まとめて入力 */
-#quick-form { margin-bottom: 10px; }
+/* まとめて入力。片手の親指で届くように、保存ボタンのすぐ上に置く */
+#quick-form { display: none; }
+#quick-box { margin-bottom: 8px; }
 .quick-row { display: flex; gap: 8px; }
-.quick-row input { flex: 1; min-width: 0; }
-.quick-row button { flex: none; }
-#quick-message { margin: 6px 2px 0; font-size: 14px; color: var(--sage-ink); }
+.quick-field { position: relative; flex: 1; min-width: 0; }
+.quick-field svg { position: absolute; left: 15px; top: 50%; width: 22px; height: 22px; margin-top: -11px; fill: none; stroke: var(--sage-ink); stroke-width: 1.7; stroke-linecap: round; pointer-events: none; }
+.quick-field #quick-text { width: 100%; min-height: 50px; padding-left: 44px; border-color: transparent; border-radius: 25px; background: var(--mist); }
+.quick-row button { flex: none; min-height: 50px; border-radius: 25px; }
+#quick-message { margin: 6px 2px 0; text-align: center; font-size: 14px; color: var(--sage-ink); }
 #quick-message:empty { display: none; }
 
 /* 金額。選んだ種類の色になる */
@@ -253,12 +258,13 @@ input::placeholder { color: #73776f; opacity: 1; }
 #sub-error:empty { display: none; }
 
 /* 設定 */
+#backup { margin-top: 32px; scroll-margin-top: var(--top); }
 .backup-actions { display: grid; gap: 8px; margin-top: 10px; }
 .hint { margin: 0; font-size: 14px; line-height: 1.5; color: var(--sub); }
 #backup-message { min-height: 24px; margin: 8px 0 0; font-size: 14px; color: var(--sage-ink); }
 #backup-message.error { color: var(--error); }
 #view-settings > section > h2, #view-settings > h2 { margin: 20px 0 6px; font-size: 16px; font-weight: 600; letter-spacing: .04em; color: var(--ink); }
-#settings-message { position: sticky; top: env(safe-area-inset-top); z-index: 1; min-height: 24px; background: var(--bg); color: var(--error); margin: 4px 0 0; font-size: 14px; }
+#settings-message { position: sticky; top: var(--top); z-index: 1; min-height: 24px; background: var(--bg); color: var(--error); margin: 4px 0 0; font-size: 14px; }
 #settings-groups section + section { margin-top: 24px; }
 .item-name, .item-move, .item-toggle { min-height: 52px; border: 0; background: none; }
 .item-name { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 0; text-align: left; overflow-wrap: anywhere; }

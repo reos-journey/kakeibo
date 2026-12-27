@@ -12,6 +12,7 @@ const $ = (id) => document.getElementById(id);
 const LAST_PAYMENT_KEY = 'kakeibo-last-payment';
 
 const state = { kind: 'expense', category: null, payment: null, editing: null, dateTouched: false };
+let sortedText = ''; // 最後に振り分けた文
 let onEditEnd = () => {};
 
 function lastPayment() {
@@ -59,7 +60,7 @@ function draw() {
   drawChoices($('categories'), choicesFor(state.kind, state.editing?.category), state.category, (id) => { state.category = id; tintAmount(); });
   drawChoices($('payments'), choicesFor('payments', state.editing?.payment), state.payment, (id) => { state.payment = id; });
   $('payment-section').hidden = state.kind === 'income';
-  $('quick-form').hidden = Boolean(state.editing);
+  $('quick-box').hidden = Boolean(state.editing);
   $('edit-title').hidden = !state.editing;
   $('edit-actions').hidden = !state.editing;
   $('save').textContent = state.editing ? '直した内容で保存する' : '保存する';
@@ -76,6 +77,7 @@ function fill({ kind, amount, date, category, payment, memo }, editing) {
   $('date').value = date;
   $('memo').value = memo;
   $('quick-text').value = '';
+  sortedText = '';
   $('quick-message').textContent = '';
   showMessage('');
   draw();
@@ -107,6 +109,7 @@ function applyQuick() {
     income: visibleItems('income'),
     payments: visibleItems('payments'),
   };
+  sortedText = text;
   const found = parseQuick(text, lists, state.kind);
 
   if (found.kind !== state.kind) {
@@ -128,7 +131,7 @@ function applyQuick() {
     !parseAmount($('amount').value) && '金額',
     !state.category && '種類',
   ].filter(Boolean).join('と');
-  let message = missing ? `${missing}がわからなかった。下で入れてね` : '入れたよ。合ってたら保存してね';
+  let message = missing ? `${missing}がわからなかった。上で入れてね` : '入れたよ。合ってたら「保存する」を押してね';
   if (found.amounts > 1) message = `金額が${found.amounts}つあったから、最初のを入れたよ。確認してね`;
   $('quick-message').textContent = message;
   $('quick-text').blur(); // キーボードを閉じて、結果を見えるようにする
@@ -148,6 +151,10 @@ function keepToday() {
 }
 
 async function submit() {
+  // 話したあと「振り分け」を押さずに保存を押したら、先に振り分けて中身を見てもらう
+  const spoken = $('quick-text').value.trim();
+  if (!state.editing && spoken && spoken !== sortedText) return applyQuick();
+
   keepToday();
   const amount = parseAmount($('amount').value);
   const problem = findProblem(amount);

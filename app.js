@@ -59,7 +59,11 @@ for (const button of document.querySelectorAll('[data-view]')) {
   button.addEventListener('click', () => open(button.dataset.view));
 }
 
-setUpReminder(() => open('settings'));
+setUpReminder(() => {
+  open('settings');
+  // 「データの保存」は一番下にあるので、そこまで移動する
+  document.getElementById('backup').scrollIntoView();
+});
 
 warmUp();
 setUpOffline();

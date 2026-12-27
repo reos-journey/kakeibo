@@ -93,9 +93,13 @@ input::placeholder { color: #73776f; opacity: 1; }
 #quick-box { margin-bottom: 8px; }
 .quick-row { display: flex; gap: 8px; }
 .quick-field { position: relative; flex: 1; min-width: 0; }
-.quick-field svg { position: absolute; left: 15px; top: 50%; width: 22px; height: 22px; margin-top: -11px; fill: none; stroke: var(--sage-ink); stroke-width: 1.7; stroke-linecap: round; pointer-events: none; }
+.quick-field #quick-mic { position: absolute; z-index: 1; left: 0; top: 0; width: 46px; height: 50px; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; opacity: 1; }
+.quick-field svg { display: block; width: 22px; height: 22px; margin: auto; fill: none; stroke: var(--sage-ink); stroke-width: 1.7; stroke-linecap: round; }
+.is-listening .quick-field #quick-text { border-color: var(--sage); box-shadow: 0 0 0 3px var(--mist); }
+.is-listening .quick-field svg { animation: listening 1s ease-in-out infinite alternate; }
+@keyframes listening { to { opacity: .3; } }
 .quick-field #quick-text { width: 100%; min-height: 50px; padding-left: 44px; border-color: transparent; border-radius: 25px; background: var(--mist); }
-.quick-row button { flex: none; min-height: 50px; border-radius: 25px; }
+.quick-row > button { flex: none; min-height: 50px; border-radius: 25px; }
 #quick-message { margin: 6px 2px 0; text-align: center; font-size: 14px; color: var(--sage-ink); }
 #quick-message:empty { display: none; }
 

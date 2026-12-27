@@ -4,6 +4,7 @@ import { newId } from './id.js';
 import { parseAmount, MAX_AMOUNT } from './amount.js';
 import { colorOf, paint } from './colors.js';
 import { parseQuick } from './quick.js';
+import { setUpVoice, resetVoice } from './voice.js';
 import { saveRecord } from './db.js';
 import { askDelete } from './remove.js';
 import { today, daysFromToday, yen, categoryName } from './format.js';
@@ -78,6 +79,7 @@ function fill({ kind, amount, date, category, payment, memo }, editing) {
   $('memo').value = memo;
   $('quick-text').value = '';
   sortedText = '';
+  resetVoice();
   $('quick-message').textContent = '';
   showMessage('');
   draw();
@@ -218,6 +220,8 @@ export function setUpEntry(editEnd) {
     event.preventDefault();
     applyQuick();
   });
+
+  setUpVoice(applyQuick);
 
   // 直し始めたら、前のお知らせやエラーを消す
   $('entry-form').addEventListener('input', () => showMessage(''));

@@ -56,12 +56,11 @@
         <p id="message" role="status" aria-live="polite"></p>
         <div id="quick-box">
           <div class="quick-row">
-            <div class="quick-field">
-              <button type="button" id="quick-mic" aria-label="声で入力"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
+            <label class="quick-field">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
               <input type="text" id="quick-text" form="quick-form" aria-label="まとめて入力（声でもOK）" maxlength="200" autocomplete="off" enterkeyhint="go" placeholder="1000円ランチ、現金">
-            </div>
-            <button type="button" id="quick-keyboard">文字で</button>
-            <button type="submit" form="quick-form" id="quick-sort">振り分け</button>
+            </label>
+            <button type="submit" form="quick-form">振り分け</button>
           </div>
           <p id="quick-message" role="status"></p>
         </div>

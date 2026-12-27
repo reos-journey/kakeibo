@@ -1,7 +1,7 @@
 // 電波がなくてもアプリを開けるように、画面のファイルを手元に取っておく係。
 // 記録はここには入らない（記録は db.js が別の場所に保存している）。
 // VERSION と FILES は tools/update_sw.py が書き換えるので、手で直さない。
-const VERSION = '841818e02519';
+const VERSION = '5f9a2647c34e';
 const FILES = [
   "./",
   "amount.js",
@@ -29,7 +29,6 @@ const FILES = [
   "subs-view.js",
   "subs.js",
   "summary.js",
-  "voice.js",
   "words.js"
 ];
 

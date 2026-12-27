@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>家計簿</title>
+  <meta name="robots" content="noindex">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="家計簿">
+  <meta name="theme-color" content="#f6f1e9">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside id="reminder" aria-label="お知らせ" hidden>
+    <p>そろそろ記録をGoogleドライブに保存しよう</p>
+    <button type="button" id="reminder-later">あとで</button>
+    <button type="button" id="reminder-go">保存へ</button>
+  </aside>
+
+  <main id="view-entry">
+    <p id="install-hint" hidden>使う前に、共有ボタンから「ホーム画面に追加」してね。Safariで入れた記録は、ホーム画面のアプリには引き継がれないよ。</p>
+    <form id="quick-form" novalidate>
+      <div class="quick-row">
+        <input type="text" id="quick-text" aria-label="まとめて入力（声でもOK）" maxlength="200" autocomplete="off" enterkeyhint="go" placeholder="声でも：1000円ランチ、現金">
+        <button type="submit">振り分け</button>
+      </div>
+      <p id="quick-message" role="status"></p>
+    </form>
+    <form id="entry-form" novalidate>
+      <h1 id="edit-title" hidden>記録を直す</h1>
+      <div class="top-row">
+        <div class="switch" role="group" aria-label="支出か収入か">
+          <button type="button" data-kind="expense" aria-pressed="true">支出</button>
+          <button type="button" data-kind="income" aria-pressed="false">収入</button>
+        </div>
+        <input type="date" id="date" aria-label="日付" required>
+      </div>
+
+      <label class="amount" id="amount-box">
+        <span>¥</span>
+        <input type="text" id="amount" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="金額">
+      </label>
+
+      <section>
+        <h2>種類</h2>
+        <div id="categories"></div>
+      </section>
+
+      <section id="payment-section">
+        <h2>払い方</h2>
+        <div id="payments"></div>
+      </section>
+
+      <input type="text" id="memo" maxlength="100" autocomplete="off" aria-label="メモ" placeholder="メモ（なくてもOK）">
+
+      <div class="save-bar">
+        <p id="message" role="status" aria-live="polite"></p>
+        <button type="submit" id="save">保存する</button>
+        <div class="edit-actions" id="edit-actions" hidden>
+          <button type="button" id="edit-cancel">やめる</button>
+          <button type="button" id="edit-delete">この記録を消す</button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <main id="view-list" hidden>
+    <div class="month-row">
+      <button type="button" id="month-prev" aria-label="前の月">‹</button>
+      <h1 id="month-title" aria-live="polite"></h1>
+      <button type="button" id="month-next" aria-label="次の月">›</button>
+    </div>
+    <p id="list-message" role="status"></p>
+    <section id="summary" aria-label="月の合計" hidden>
+      <dl class="totals">
+        <div><dt>収入</dt><dd id="total-income"></dd></div>
+        <div><dt>支出</dt><dd id="total-expense"></dd></div>
+        <div class="balance"><dt>差し引き</dt><dd id="total-balance"></dd></div>
+      </dl>
+      <details id="breakdown-expense" open>
+        <summary>支出の内訳</summary>
+        <dl class="breakdown" id="breakdown-expense-items"></dl>
+      </details>
+      <details id="breakdown-income">
+        <summary>収入の内訳</summary>
+        <dl class="breakdown" id="breakdown-income-items"></dl>
+      </details>
+    </section>
+    <div id="records"></div>
+  </main>
+
+  <main id="view-subs" hidden>
+    <h1>サブスク</h1>
+    <div class="subs-total">
+      <span>毎月の合計</span>
+      <strong id="subs-total"></strong>
+    </div>
+    <p id="subs-message" role="status"></p>
+    <ul class="day" id="subs-list" hidden></ul>
+    <button type="button" class="item-add" id="sub-add">＋ 足す</button>
+  </main>
+
+  <main id="view-settings" hidden>
+    <h1>設定</h1>
+    <section id="backup" aria-labelledby="backup-title">
+      <h2 id="backup-title">データの保存</h2>
+      <p class="hint" id="backup-last"></p>
+      <p class="hint">iPhoneでは共有画面が開くので、ドライブを選んでね。</p>
+      <div class="backup-actions">
+        <button type="button" id="backup-save">Googleドライブに保存</button>
+        <button type="button" id="restore-open">保存したファイルから戻す</button>
+        <button type="button" id="csv-save">表（CSV）を書き出す</button>
+      </div>
+      <input type="file" id="restore-file" accept=".json,application/json" hidden>
+      <p id="backup-message" role="status"></p>
+    </section>
+    <h2>種類と払い方</h2>
+    <p class="hint">名前を押すと変えられるよ。↑↓で並び替え。非表示にしても過去の記録は消えない。</p>
+    <p id="settings-message" role="status"></p>
+    <div id="settings-groups"></div>
+  </main>
+
+  <nav aria-label="画面の切り替え">
+    <button type="button" data-view="entry" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5zM14 6.5l3 3"/></svg><span>入力</span></button>
+    <button type="button" data-view="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><span>一覧</span></button>
+    <button type="button" data-view="subs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11a7.5 7.5 0 0 1 13-4L20 9.5M20 4.5v5h-5M19.5 13a7.5 7.5 0 0 1-13 4L4 14.5M4 19.5v-5h5"/></svg><span>サブスク</span></button>
+    <button type="button" data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg><span>設定</span></button>
+  </nav>
+
+  <template id="trash-icon">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>
+    </svg>
+  </template>
+
+  <dialog id="name-dialog" aria-labelledby="name-title">
+    <form id="name-form" novalidate>
+      <h2 id="name-title"></h2>
+      <input type="text" id="name-input" maxlength="12" autocomplete="off" aria-label="名前" aria-describedby="name-error">
+      <p id="name-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" id="name-cancel">やめる</button>
+        <button type="submit" id="name-save">保存する</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="sub-dialog" aria-labelledby="sub-title">
+    <form id="sub-form" novalidate>
+      <h2 id="sub-title"></h2>
+      <label>名前<input type="text" id="sub-name" maxlength="30" autocomplete="off" placeholder="例：動画サービス"></label>
+      <label>金額（円）<input type="text" id="sub-amount" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+      <label>引き落とし日<select id="sub-day"></select></label>
+      <label>種類<select id="sub-category"></select></label>
+      <label>払い方<select id="sub-payment"></select></label>
+      <label class="check" id="sub-this-month-row"><input type="checkbox" id="sub-this-month">今月の分も支出に記録する</label>
+      <p class="hint" id="sub-hint">変えた内容は、次の引き落としから使うよ。過去の記録は変わらない。</p>
+      <p id="sub-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" id="sub-cancel">やめる</button>
+        <button type="submit" id="sub-save">保存する</button>
+      </div>
+      <div class="dialog-actions" id="sub-edit-actions">
+        <button type="button" id="sub-stop"></button>
+        <button type="button" id="sub-delete">削除</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="sub-delete-dialog" aria-labelledby="sub-delete-title">
+    <h2 id="sub-delete-title">このサブスクを消す？</h2>
+    <p id="sub-delete-detail"></p>
+    <p>これからは自動で記録されなくなるよ。過去の記録は残る。</p>
+    <div class="dialog-actions">
+      <button type="button" id="sub-delete-no">やめる</button>
+      <button type="button" id="sub-delete-yes">消す</button>
+    </div>
+  </dialog>
+
+  <dialog id="restore-dialog" aria-labelledby="restore-title">
+    <h2 id="restore-title">ファイルから戻す？</h2>
+    <p id="restore-detail"></p>
+    <p>今の記録はそのまま残るよ。保存したあとに消した記録は、また出てくる。</p>
+    <div class="dialog-actions">
+      <button type="button" id="restore-no">やめる</button>
+      <button type="button" id="restore-yes">戻す</button>
+    </div>
+  </dialog>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <h2 id="delete-title">この記録を消す？</h2>
+    <p id="delete-detail"></p>
+    <p>消すと元に戻せないよ。</p>
+    <p id="delete-error" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" id="delete-no">やめる</button>
+      <button type="button" id="delete-yes">消す</button>
+    </div>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
